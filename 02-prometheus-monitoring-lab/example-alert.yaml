@@ -1,0 +1,49 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: example-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: example-nginx
+      rules:
+        - alert: PrometheusTargetDown
+          expr: up == 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Scrape target is down
+            description: Prometheus could not scrape one of the configured targets for more than 1 minute.
+        - alert: PodRestartingTooOften
+          expr: increase(kube_pod_container_status_restarts_total{namespace="default"}[5m]) > 3
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pod restarted too often
+            description: A pod in the default namespace has restarted more than 3 times in the last 5 minutes.
+        - alert: ServiceDown
+          expr: kube_endpoint_address_available{namespace="monitoring"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: Service has no endpoints
+            description: A service in namespace monitoring has no ready endpoints.
+        - alert: HighPodCPU
+          expr: rate(container_cpu_usage_seconds_total{namespace="monitoring"}[5m]) > 0.1
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pod CPU high
+            description: CPU usage exceeded 10% for more than 2 minutes.
+        - alert: PodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total{namespace="monitoring"}[5m]) > 3
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pod restarted too often
+            description: A pod has restarted more than 3 times in the last 5 minutes.

@@ -1,0 +1,234 @@
+{
+  "version": "202512",
+  "general_overview": {
+    "summary": "The Cloud Native Computing Foundation (CNCF) is a nonprofit under the Linux Foundation that hosts and supports many fast-growing open source projects in the cloud-native ecosystem (for example, Kubernetes, Envoy, and Prometheus). CNCF’s mission is to make cloud native computing ubiquitous by fostering a vendor-neutral community and sustaining an ecosystem of modern infrastructure and application technologies.",
+    "more_info": "https://www.cncf.io/about/who-we-are/"
+  },
+  "repository_overview": {
+    "purpose": "The CNCF Contribution Accelerator repository provides a structured set of hands-on labs and guides that help learners practice Kubernetes fundamentals, interact with CNCF projects such as Prometheus and OpenCost, and explore AI-assisted cluster operations.",
+    "objectives": [
+      "Provide guided Kubernetes exercises that build foundational cluster skills.",
+      "Showcase how to deploy and integrate CNCF projects (Prometheus, OpenCost, lightweight LLM agents).",
+      "Offer a clear starting point for contributing to CNCF projects through contribution guides and workflows.",
+      "Support bootcamps, instructors, and self-paced learners who need employability-focused training material."
+    ],
+    "audience": "Self-study learners, bootcamp instructors, students, and early-career professionals preparing for cloud-native roles.",
+    "usage": "Each lab folder contains step-by-step instructions, Kubernetes manifests, and reference examples. Learners clone the repo, follow the lab Markdown files in order, and adapt the manifests for their own clusters."
+  },
+  "key_events": [
+    {
+      "name": "KubeCon + CloudNativeCon",
+      "summary": "KubeCon + CloudNativeCon is CNCF’s flagship conference, gathering adopters and technologists from leading open source and cloud-native communities around the world. These conferences occur multiple times a year in different regions and feature talks, workshops, and co-located events for the cloud-native ecosystem.",
+      "more_info": "https://www.cncf.io/kubecon-cloudnativecon-events/"
+    },
+    {
+      "name": "CNCF Webinars and Online Programs",
+      "summary": "CNCF offers free online programs such as live webinars, virtual seminars, and on-demand recordings where project maintainers and experts share insights on cloud-native technologies. These webinars cover project introductions, best practices, and demos, and are accessible via CNCF’s webinar portal or YouTube channel.",
+      "more_info": "https://www.cncf.io/online-programs/"
+    },
+    {
+      "name": "Community Meetings",
+      "summary": "Many CNCF projects and special interest groups (SIGs) host regular community meetings that are open to all contributors. In these meetings, maintainers discuss project updates, roadmaps, and answer questions. Most projects list their community meeting schedules on the public CNCF community calendar so newcomers can find call-in details and join easily.",
+      "more_info": "https://www.cncf.io/calendar/"
+    }
+  ],
+  "internships_and_mentorships": {
+    "summary": "CNCF participates in mentorship programs to help new contributors. The primary initiative is the CNCF LFX Mentorship program, which offers structured remote internships of around 12 weeks with CNCF projects under guidance from experienced mentors. The LFX program typically runs three terms per year and is open to applicants worldwide who are at least 18 years old. Aspiring mentees create a profile on the LFX portal and can apply to available CNCF project mentorships each term, submitting a résumé and cover letter. CNCF and its projects may also participate in additional programs such as Google Summer of Code and Outreachy.",
+    "more_info": "https://mentorship.lfx.linuxfoundation.org"
+  },
+  "ways_to_connect": [
+    {
+      "name": "CNCF Slack",
+      "summary": "The CNCF Slack workspace is a primary communication hub for the community. Newcomers can join via an invitation link and then participate in topic-specific channels, such as #kubernetes, #prometheus, or #cncf-newcomers. Slack allows real-time discussions, questions, and networking with project maintainers and other community members in a friendly chat environment.",
+      "more_info": "https://slack.cncf.io"
+    },
+    {
+      "name": "Mailing Lists",
+      "summary": "CNCF and its projects maintain mailing lists for announcements and discussions. By subscribing to a project’s mailing list, beginners can receive updates like release notices, meeting agendas, or proposals, and can engage in longer-form technical discussions. Mailing lists are a good way to stay informed and discuss topics asynchronously with the community.",
+      "more_info": "https://lists.cncf.io"
+    },
+    {
+      "name": "GitHub Repositories",
+      "summary": "Most CNCF projects do their development openly on GitHub. Beginners can connect by browsing the project’s repositories, reading documentation and CONTRIBUTING guides, and opening issues or pull requests. CNCF’s organization as well as project-specific organizations (for example, kubernetes, prometheus, and others) host the code. New contributors are encouraged to look for issues labeled \"good first issue\" or \"help wanted\" to start contributing.",
+      "more_info": "https://github.com/cncf"
+    },
+    {
+      "name": "Community Groups and Meetups",
+      "summary": "The CNCF supports Cloud Native Community Groups worldwide, which are local meetup groups where people learn and share cloud-native knowledge. These groups organize meetups, Kubernetes Community Days, and other regional events. Beginners can find a local CNCF community group and attend in-person or virtual meetups to network and learn from peers.",
+      "more_info": "https://community.cncf.io"
+    }
+  ],
+  "labs": [
+    {
+      "name": "Kubernetes Basics Lab",
+      "path": "01-k8s-basics-lab/lab-instructions.md",
+      "summary": "Introduces core kubectl workflows on a single-node cluster such as Minikube: creating pods, using Deployments, scaling workloads, exposing Services, and viewing logs.",
+      "prerequisites": [
+        "Running Kubernetes cluster (e.g., Minikube)",
+        "kubectl configured against the cluster"
+      ],
+      "steps": [
+        "minikube start",
+        "kubectl run hello-pod --image=nginx",
+        "kubectl create deployment hello-deploy --image=nginx",
+        "kubectl get deployments && kubectl get pods",
+        "kubectl expose deployment hello-deploy --type=NodePort --port=80",
+        "kubectl logs -f <pod-name>"
+      ],
+      "outcomes": "Learners practice day-one cluster tasks and understand how logs, scaling, and Services work together."
+    },
+    {
+      "name": "Prometheus Monitoring Lab",
+      "path": "02-prometheus-monitoring-lab/deploy-prometheus.md",
+      "summary": "Deploys Prometheus with Helm, verifies pods and services, opens the dashboard via port-forward, and installs a sample alert rule.",
+      "prerequisites": [
+        "Cluster admin access with Helm installed",
+        "Namespace permissions to create monitoring resources"
+      ],
+      "steps": [
+        "kubectl create namespace monitoring",
+        "helm repo add prometheus-community https://prometheus-community.github.io/helm-charts",
+        "helm install prometheus prometheus-community/prometheus --namespace monitoring",
+        "kubectl port-forward svc/prometheus-server 9090:80 -n monitoring",
+        "Create and apply example-alert.yaml to define a HighPodCPU alert"
+      ],
+      "outcomes": "Participants can deploy Prometheus, reach the UI at http://localhost:9090, and understand how to define alerting rules.",
+      "integrations": [
+        "Exposes the prometheus-server Service used by the OpenCost lab (address: http://prometheus-server.monitoring.svc.cluster.local)."
+      ]
+    },
+    {
+      "name": "OpenCost Lab",
+      "path": "03-opencost-lab/install-opencost.md",
+      "summary": "Adds the OpenCost Helm repo, installs the chart into the opencost namespace, wires it to Prometheus, and port-forwards the dashboard.",
+      "prerequisites": [
+        "Prometheus server deployed in the monitoring namespace",
+        "Helm access to install charts"
+      ],
+      "steps": [
+        "helm repo add opencost https://opencost.github.io/opencost-helm-chart",
+        "kubectl create namespace opencost",
+        "helm install opencost opencost/opencost --namespace opencost --set opencost.prometheus.address=http://prometheus-server.monitoring.svc.cluster.local",
+        "kubectl get pods -n opencost",
+        "kubectl port-forward svc/opencost 9003:9003 -n opencost"
+      ],
+      "outcomes": "Learners reach the OpenCost UI at http://localhost:9003 and explore namespace, workload, CPU, memory, network, and PV cost breakdowns.",
+      "integrations": [
+        "Relies on the Prometheus Monitoring Lab’s prometheus-server Service.",
+        "Demonstrates how cost-monitoring layers consume cluster metrics."
+      ]
+    },
+    {
+      "name": "AI Agent on Kubernetes Lab",
+      "path": "04-ai-agent-on-k8s/agent-demo.md",
+      "summary": "Deploys a lightweight GPT4All model and a Python-based agent that reads its logic from a ConfigMap, illustrating AI-assisted kubectl recommendations.",
+      "prerequisites": [
+        "Cluster with permissions to apply Deployments and ConfigMaps",
+        "kubectl access to stream pod logs"
+      ],
+      "steps": [
+        "kubectl apply -f manifests/light-llm.yaml && verify pods with label app=lightweight-llm",
+        "kubectl apply -f manifests/agent.yaml to deploy the Python agent",
+        "kubectl logs -l app=k8s-agent to confirm the ConfigMap-loaded agent.py starts",
+        "Iterate on agent.py to call the lightweight LLM service over the cluster network"
+      ],
+      "outcomes": "Participants understand a minimal architecture where an AI agent pod calls an in-cluster LLM to suggest kubectl operations (e.g., `kubectl scale deployment/nginx --replicas=3`)."
+    }
+  ],
+  "recommended_projects": [
+    {
+      "name": "Kubernetes",
+      "summary": "Kubernetes is an open-source platform for automating the deployment, scaling, and management of containerized applications. It is the de facto standard for container orchestration in cloud environments, with a large ecosystem and community. Beginners can contribute to areas such as documentation, test improvements, or specific SIGs that welcome new contributors.",
+      "more_info": "https://kubernetes.io"
+    },
+    {
+      "name": "Prometheus",
+      "summary": "Prometheus is an open-source monitoring and alerting toolkit designed for reliability and scalability. It collects and stores metrics as time series data, provides a powerful query language called PromQL, and integrates with various visualization and alerting tools. New contributors can work on exporters, client libraries, core Prometheus components, or documentation.",
+      "more_info": "https://prometheus.io"
+    },
+    {
+      "name": "Envoy",
+      "summary": "Envoy is a high-performance open-source edge and service proxy designed for cloud-native applications. It is often used in service mesh architectures to provide observability, traffic management, and security for microservices. Beginners interested in networking and service mesh can explore Envoy’s documentation, examples, and open issues to start contributing.",
+      "more_info": "https://www.envoyproxy.io"
+    },
+    {
+      "name": "Fluentd",
+      "summary": "Fluentd is an open-source data collector for unified logging. It helps collect, filter, transform, and route logs and event data to various backends. Fluentd is widely used as part of cloud-native logging pipelines. New contributors can write or improve plugins, fix bugs, or enhance documentation and configuration examples.",
+      "more_info": "https://www.fluentd.org"
+    },
+    {
+      "name": "Jaeger",
+      "summary": "Jaeger is an open-source distributed tracing system used for monitoring and troubleshooting microservices-based architectures. It helps engineers understand request flows, latency, and dependencies across services. Beginners interested in observability and tracing can contribute to Jaeger by improving client libraries, backend components, or documentation.",
+      "more_info": "https://www.jaegertracing.io"
+    }
+  ],
+  "contribution_guides": [
+    {
+      "project": "OpenCost",
+      "reference": "05-contributing-to-cncf-projects/opencost-contribution-guide.md",
+      "links": {
+        "repository": "https://github.com/opencost/opencost",
+        "documentation": "https://www.opencost.io/docs/"
+      },
+      "focus_areas": [
+        "Code improvements and bug fixes",
+        "Cost allocation model enhancements",
+        "Dashboard and UI polish",
+        "Documentation, configuration examples, and best practices"
+      ],
+      "workflow": [
+        "Identify or open an issue/enhancement and confirm whether prior approval is needed.",
+        "Fork the repository, create a topic branch, and implement changes with tests.",
+        "Submit a pull request following the OpenCost contribution guidelines."
+      ]
+    }
+  ],
+  "good_first_issue_strategy": {
+    "reference": "05-contributing-to-cncf-projects/how-to-find-good-first-issues.md",
+    "steps": [
+      "Visit the CNCF GitHub organization (https://github.com/cncf).",
+      "Browse major CNCF project repositories and review their contribution docs.",
+      "Filter issues using beginner-friendly labels such as \"good first issue,\" \"help wanted,\" or \"documentation.\""
+    ],
+    "recommended_projects": [
+      "OpenCost",
+      "Prometheus",
+      "Kubernetes Dashboard",
+      "Fluent Bit",
+      "LitmusChaos"
+    ],
+    "workflow": [
+      "Fork the repository.",
+      "Create a new branch for the change.",
+      "Implement and test updates.",
+      "Submit a pull request aligned with the project’s contribution guidelines."
+    ]
+  },
+  "faqs": [
+    {
+      "question": "What is cloud-native?",
+      "answer": "Cloud-native describes software systems designed to run and scale effectively in modern cloud environments. Cloud-native applications are typically built from loosely coupled microservices, packaged in containers, managed by orchestration platforms like Kubernetes, and built using declarative APIs and automation. This approach enables frequent, reliable releases and efficient use of cloud infrastructure.",
+      "more_info": "https://www.cncf.io/about/what-is-cloud-native/"
+    },
+    {
+      "question": "What is container orchestration?",
+      "answer": "Container orchestration is the automated management of containerized applications, including deployment, scaling, networking, and lifecycle management across a cluster of machines. Orchestrators like Kubernetes schedule containers on nodes, restart failed containers, scale workloads up and down, and provide service discovery and load balancing to keep applications running in their desired state.",
+      "more_info": "https://glossary.cncf.io/container-orchestration/"
+    },
+    {
+      "question": "What is Kubernetes?",
+      "answer": "Kubernetes is an open-source container orchestration system that automates deployment, scaling, and management of containerized applications. It groups containers into logical units called Pods, provides high-level abstractions like Deployments and Services, and manages the state of applications across a cluster of nodes. Kubernetes is a graduated CNCF project and is widely used as a foundation for cloud-native infrastructure.",
+      "more_info": "https://kubernetes.io/docs/concepts/overview/what-is-kubernetes/"
+    },
+    {
+      "question": "How can beginners start contributing to CNCF projects?",
+      "answer": "Beginners can start contributing to CNCF projects by choosing a project they are interested in, reading its documentation and CONTRIBUTING guide, and joining project communication channels such as Slack or mailing lists. They can then look for issues labeled \"good first issue\" or \"help wanted\" on GitHub, ask clarifying questions in community channels, and submit pull requests for documentation improvements, bug fixes, tests, or small features.",
+      "more_info": "https://www.cncf.io/people/open-source/"
+    },
+    {
+      "question": "What skills are useful for contributing to CNCF projects?",
+      "answer": "Useful skills for contributing to CNCF projects include familiarity with Linux, containers (for example, Docker), Kubernetes basics, Git and GitHub workflows, and at least one programming language such as Go, Python, or JavaScript. Good written communication, willingness to ask questions, and the ability to read and follow project documentation are also important.",
+      "more_info": "https://www.cncf.io/blog/2019/01/29/a-beginners-guide-to-contributing-to-kubernetes/"
+    }
+  ]
+}

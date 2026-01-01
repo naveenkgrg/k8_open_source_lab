@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CNCF Chatbot</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ef;
+        --panel: #ffffff;
+        --ink: #1b1b1b;
+        --muted: #5f5f5f;
+        --accent: #0c6b5c;
+        --border: #e0ddd7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "IBM Plex Mono", "Courier New", monospace;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header {
+        padding: 32px 24px 12px;
+      }
+      header h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 24px 48px;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+      .chat-log {
+        min-height: 420px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .bubble {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        white-space: pre-wrap;
+      }
+      .bubble.user {
+        background: #f0f7f5;
+        align-self: flex-end;
+      }
+      .bubble.bot {
+        background: #fff;
+        align-self: flex-start;
+      }
+      form {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        font-family: inherit;
+        resize: vertical;
+      }
+      button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .meta h3 {
+        margin: 0 0 8px;
+      }
+      .meta ul {
+        padding-left: 18px;
+        margin: 0;
+        color: var(--muted);
+      }
+      .status {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>CNCF Chatbot</h1>
+      <p>Ask about CNCF events, programs, and contribution paths.</p>
+    </header>
+    <main>
+      <section class="panel">
+        <div id="chat" class="chat-log"></div>
+        <form id="chat-form">
+          <textarea id="question" placeholder="Ask a CNCF question..."></textarea>
+          <button id="send" type="submit">Send</button>
+          <div id="status" class="status"></div>
+        </form>
+      </section>
+      <aside class="panel meta">
+        <h3>Tips</h3>
+        <ul>
+          <li>Try: “How can I get involved with CNCF?”</li>
+          <li>Ask about events, mentorships, or projects.</li>
+          <li>The answers are grounded in the bundled knowledge file.</li>
+        </ul>
+      </aside>
+    </main>
+    <script>
+      const chat = document.getElementById("chat");
+      const form = document.getElementById("chat-form");
+      const textarea = document.getElementById("question");
+      const send = document.getElementById("send");
+      const statusLine = document.getElementById("status");
+
+      const addBubble = (text, cls) => {
+        const div = document.createElement("div");
+        div.className = `bubble ${cls}`;
+        div.textContent = text;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+      };
+
+      const setBusy = (busy) => {
+        send.disabled = busy;
+        statusLine.textContent = busy ? "Thinking..." : "";
+      };
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const question = textarea.value.trim();
+        if (!question) {
+          return;
+        }
+        addBubble(question, "user");
+        textarea.value = "";
+        setBusy(true);
+        try {
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question }),
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const payload = await response.json();
+          addBubble(payload.answer, "bot");
+        } catch (err) {
+          addBubble("Sorry, something went wrong.", "bot");
+          statusLine.textContent = err.message || "Request failed";
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      addBubble("Hi! Ask me anything about CNCF programs or projects.", "bot");
+    </script>
+  </body>
+</html>

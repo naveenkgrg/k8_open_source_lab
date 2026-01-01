@@ -1,0 +1,148 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k8s-agent
+  template:
+    metadata:
+      labels:
+        app: k8s-agent
+    spec:
+      containers:
+        - name: agent
+          image: python:3.10-slim
+          command:
+            - /bin/sh
+            - -c
+            - "python /app/agent.py; sleep infinity"
+          volumeMounts:
+            - name: agent-code
+              mountPath: /app
+            - name: rag-context
+              mountPath: /rag
+              readOnly: true
+      volumes:
+        - name: agent-code
+          configMap:
+            name: agent-config
+        - name: rag-context
+          configMap:
+            name: agent-rag-context
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-config
+data:
+  agent.py: |
+    import sys
+
+    print("AI Agent started.")
+
+    def read_prompt() -> str:
+        if len(sys.argv) > 1:
+            return " ".join(sys.argv[1:]).strip()
+        piped = sys.stdin.read().strip()
+        return piped
+
+    def split_context_and_query(raw: str) -> tuple[str, str]:
+        if "CONTEXT:" in raw and "QUERY:" in raw:
+            _, after_context = raw.split("CONTEXT:", 1)
+            context_part, query_part = after_context.split("QUERY:", 1)
+            return context_part.strip(), query_part.strip()
+        return "", raw.strip()
+
+    def read_context_file(path: str) -> str:
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                return handle.read().strip()
+        except FileNotFoundError:
+            return ""
+
+
+    raw_input = read_prompt()
+    context, prompt = split_context_and_query(raw_input)
+    file_context = read_context_file("/rag/context.txt")
+
+    if not context and file_context:
+        context = file_context
+
+    if not prompt:
+        print("No instruction supplied. Provide a prompt via stdin or as CLI args.")
+        sys.exit(0)
+
+    KEYWORD_SYNONYMS = {
+        "logs": {"logs"},
+        "restart": {"restart", "rollout"},
+        "scale": {"scale", "replica", "replicas"},
+        "status": {"status", "get"},
+        "expose": {"expose", "port-forward", "portforward", "forward"},
+        "delete": {"delete", "remove", "cleanup", "clean"},
+        "describe": {"describe"},
+    }
+
+    def find_kubectl_commands(text: str) -> list[str]:
+        commands = []
+        for line in text.splitlines():
+            cleaned = line.strip()
+            if cleaned.startswith("kubectl ") and "<" not in cleaned:
+                commands.append(cleaned)
+        return commands
+
+    def extract_keywords(prompt_text: str) -> set[str]:
+        lowered = prompt_text.lower()
+        hits = set()
+        for key, terms in KEYWORD_SYNONYMS.items():
+            if any(term in lowered for term in terms):
+                hits.add(key)
+        return hits
+
+    def score_command(command: str, keywords: set[str]) -> int:
+        if not keywords:
+            return 0
+        lowered = command.lower()
+        score = 0
+        for key in keywords:
+            terms = KEYWORD_SYNONYMS.get(key, {key})
+            if any(term in lowered for term in terms):
+                score += 1
+        return score
+
+    def select_by_primary_keyword(commands: list[str], keywords: set[str]) -> str | None:
+        priority = ["logs", "restart", "scale", "status", "expose", "delete", "describe"]
+        for key in priority:
+            if key not in keywords:
+                continue
+            terms = KEYWORD_SYNONYMS.get(key, {key})
+            for command in commands:
+                lowered = command.lower()
+                if any(term in lowered for term in terms):
+                    return command
+        return None
+
+    if not context:
+        print("No context supplied. Provide CONTEXT and QUERY blocks for RAG mode.")
+        sys.exit(0)
+
+    commands = find_kubectl_commands(context)
+    keywords = extract_keywords(prompt)
+    primary_match = select_by_primary_keyword(commands, keywords)
+    if primary_match:
+        print("Using retrieved context.")
+        print(f"Suggested command: {primary_match}")
+        sys.exit(0)
+    ranked = sorted(
+        ((score_command(cmd, keywords), cmd) for cmd in commands),
+        key=lambda item: (-item[0], commands.index(item[1])),
+    )
+    rag_command = ranked[0][1] if ranked else None
+    if rag_command:
+        print("Using retrieved context.")
+        print(f"Suggested command: {rag_command}")
+    else:
+        print("No kubectl command found in context.")
+        print("Suggested command: # TODO - enrich retrieval or call a model.")
